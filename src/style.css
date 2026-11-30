@@ -2,14 +2,14 @@
 
 /* ==========================================================================
    HMTI FT-UMB — Katalog Lomba & Beasiswa
-   Palet mengikuti brand guideline: 45% Industrial Blue, 30% Slate Grey,
+   Palet mengikuti brand guideline: 45% Deep Royal Blue, 30% Slate Grey,
    15% Yellow Gold, 10% Light Grey; Charcoal untuk teks dan outline.
    ========================================================================== */
 
 :root {
   /* brand */
-  --navy: #173f67;
-  --navy-deep: #0f2c49;
+  --navy: #124fba;
+  --navy-deep: #0b3a8c;
   --slate: #64748b;
   --slate-deep: #475569;
   --gold: #facc15;
@@ -26,11 +26,11 @@
   --line: #dfe4ec;
 
   --accent: var(--navy);
-  --accent-soft: #e6edf5;
+  --accent-soft: #e4ebf9;
   --lomba: #8a6a00;
   --lomba-soft: #fdf3cf;
   --bea: var(--navy);
-  --bea-soft: #e6edf5;
+  --bea-soft: #e4ebf9;
   --pbg: var(--navy);
   --pfg: #ffffff;
   --panel: #e7ebf2;
@@ -60,20 +60,20 @@
     --text: #e8edf5;
     --muted: #94a3b8;
     --line: #253246;
-    --accent: #9db8d6;
-    --accent-soft: #1b2a3f;
+    --accent: #94b4ee;
+    --accent-soft: #16294d;
     --lomba: var(--gold);
     --lomba-soft: #3a3208;
-    --bea: #9db8d6;
-    --bea-soft: #1b2a3f;
+    --bea: #94b4ee;
+    --bea-soft: #16294d;
     --pbg: var(--gold);
     --pfg: var(--navy-deep);
     --panel: #16202f;
     --tab: #1a2536;
     --dl: #ff8a80;
-    --kat-ak-fg: #a9c6e8;
-    --kat-ak-bg: color-mix(in srgb, #a9c6e8 14%, transparent);
-    --kat-ak-bd: color-mix(in srgb, #a9c6e8 40%, transparent);
+    --kat-ak-fg: #a6c4f4;
+    --kat-ak-bg: color-mix(in srgb, #a6c4f4 14%, transparent);
+    --kat-ak-bd: color-mix(in srgb, #a6c4f4 40%, transparent);
     --kat-nak-fg: var(--gold);
     --kat-nak-bg: color-mix(in srgb, var(--gold) 16%, transparent);
     --kat-nak-bd: color-mix(in srgb, var(--gold) 42%, transparent);
@@ -90,20 +90,20 @@
   --text: #e8edf5;
   --muted: #94a3b8;
   --line: #253246;
-  --accent: #9db8d6;
-  --accent-soft: #1b2a3f;
+  --accent: #94b4ee;
+  --accent-soft: #16294d;
   --lomba: var(--gold);
   --lomba-soft: #3a3208;
-  --bea: #9db8d6;
-  --bea-soft: #1b2a3f;
+  --bea: #94b4ee;
+  --bea-soft: #16294d;
   --pbg: var(--gold);
   --pfg: var(--navy-deep);
   --panel: #16202f;
   --tab: #1a2536;
   --dl: #ff8a80;
-  --kat-ak-fg: #a9c6e8;
-  --kat-ak-bg: color-mix(in srgb, #a9c6e8 14%, transparent);
-  --kat-ak-bd: color-mix(in srgb, #a9c6e8 40%, transparent);
+  --kat-ak-fg: #a6c4f4;
+  --kat-ak-bg: color-mix(in srgb, #a6c4f4 14%, transparent);
+  --kat-ak-bd: color-mix(in srgb, #a6c4f4 40%, transparent);
   --kat-nak-fg: var(--gold);
   --kat-nak-bg: color-mix(in srgb, var(--gold) 16%, transparent);
   --kat-nak-bd: color-mix(in srgb, var(--gold) 42%, transparent);
@@ -221,8 +221,8 @@ h2 { font-size: 1.12rem; text-transform: uppercase; letter-spacing: 0.06em; }
   overflow: hidden;
   color: #fff;
   background:
-    radial-gradient(120% 120% at 100% 0%, #1d4f7e 0%, transparent 55%),
-    linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 62%, #1a4a76 100%);
+    radial-gradient(120% 120% at 100% 0%, #2d6ccf 0%, transparent 55%),
+    linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 62%, #1e63cf 100%);
   border-bottom: 5px solid var(--gold);
   z-index: 1;
 }
@@ -357,8 +357,8 @@ h1 em { font-style: normal; color: var(--gold); }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 560px; margin-top: 26px; }
 .stats div {
   position: relative;
-  background: color-mix(in srgb, var(--slate) 62%, #24486d);
-  border: 1px solid color-mix(in srgb, var(--slate) 55%, #24486d);
+  background: color-mix(in srgb, var(--slate) 62%, #1a54a0);
+  border: 1px solid color-mix(in srgb, var(--slate) 55%, #1a54a0);
   border-radius: var(--r-sm);
   padding: 15px 16px 13px;
   display: flex;
