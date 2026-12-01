@@ -604,6 +604,31 @@ const keyOf = (n: string): string[] => [
   slugOf(n.replace(/\s*\([^)]*\)\s*/g, " ")),
 ];
 
+// Varian nama dari pipeline yang menimpa item yang sudah ada. Hanya dibuang
+// kalau pasangan kanoniknya ikut ada, jadi tidak ada info yang hilang kalau
+// suatu saat API berhenti mengirim salah satunya.
+const DUPES: Record<string, string> = {
+  "Australia Awards Scholarship": "Australia Awards",
+  "Beasiswa JAPFA Untuk Anak Negeri 2026 (JAPFA Scholarship) Cohort 2026": "Beasiswa JAPFA Untuk Anak Negeri 2026",
+};
+
+// Kategori untuk lomba hasil pipeline yang belum punya "k": pipeline tidak tahu
+// taksonomi HMTI (Akademik = keilmuan/riset/karya tulis, Nonakademik = keterampilan/
+// kewirausahaan/minat-bakat), jadi dicocokkan dari kata kunci di NAMA lomba saja —
+// bukan deskripsi, karena deskripsi sering menyebut kata lintas kategori
+// (mis. GEMASTIK berkategori Akademik tapi deskripsinya menulis "desain").
+// Yang tidak cocok dibiarkan kosong: tetap tampil di "Semua kategori", tidak
+// dikarang masuk tab yang salah.
+const KAT_KUNCI: Array<[RegExp, Kat]> = [
+  [/\b(debat|kajian|riset|penelitian|ilmiah|karya|olimpiade|sains|akademik)\b/i, "Akademik"],
+  [/\b(wirausaha|kewirausahaan|bisnis|startup|desain|musik|olahraga|seni|kreatif|kreasi)\b/i, "Nonakademik"],
+];
+const denganKat = (x: Item): Item => {
+  if (x.k || x.j !== "Lomba") return x;
+  const hit = KAT_KUNCI.find(([re]) => re.test(x.n));
+  return hit ? { ...x, k: hit[1] } : x;
+};
+
 // Katalog utama datang dari /api/katalog (hasil pipeline). Kalau API tidak bisa
 // dihubungi, DATA yang dibundel tetap dipakai supaya situs jalan offline.
 async function syncRemote(): Promise<void> {
@@ -627,12 +652,18 @@ async function syncRemote(): Promise<void> {
       if (keys.some(z => seen.has(z))) return;
       for (const z of keys) seen.add(z);
       const kc = katByName.get(x.n);
-      merged.push(x.k || !kc ? x : { ...x, k: kc });
+      merged.push(denganKat(x.k || !kc ? x : { ...x, k: kc }));
     };
     for (const x of remote) push(x);
     for (const x of hard) push(x);
+    // buang varian duplikat — hanya kalau pasangan kanoniknya benar-benar ada
+    const ada = new Set(merged.map(x => slugOf(x.n)));
+    const buang = new Set<string>();
+    for (const [dup, kanonik] of Object.entries(DUPES)) {
+      if (ada.has(slugOf(dup)) && ada.has(slugOf(kanonik))) buang.add(slugOf(dup));
+    }
     DATA.length = 0;
-    DATA.push(...merged);
+    DATA.push(...merged.filter(x => !buang.has(slugOf(x.n))));
     BYSLUG.clear();
     for (const x of DATA) BYSLUG.set(slugOf(x.n), x);
     BID.length = 0;
