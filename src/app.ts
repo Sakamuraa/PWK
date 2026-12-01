@@ -596,6 +596,14 @@ function route(): void {
 }
 
 /* ---------- data dari API ---------- */
+// Kunci duplikat: slug nama, plus slug nama tanpa bagian di dalam kurung —
+// supaya varian seperti "Erasmus Mundus Joint Masters (EMJM)" dianggap sama
+// dengan "Erasmus Mundus Joint Masters" dan tidak tampil dobel.
+const keyOf = (n: string): string[] => [
+  slugOf(n),
+  slugOf(n.replace(/\s*\([^)]*\)\s*/g, " ")),
+];
+
 // Katalog utama datang dari /api/katalog (hasil pipeline). Kalau API tidak bisa
 // dihubungi, DATA yang dibundel tetap dipakai supaya situs jalan offline.
 async function syncRemote(): Promise<void> {
@@ -603,12 +611,28 @@ async function syncRemote(): Promise<void> {
     const res = await fetch("/api/katalog", { headers: { accept: "application/json" } });
     if (!res.ok) return;
     const body = await res.json() as { items?: Item[] };
-    const items = Array.isArray(body.items) ? body.items : [];
-    if (items.length < 1) return;
-    // API boleh belum mengirim kategori (item hasil pipeline); ambil dari bundel.
-    const katByName = new Map(DATA.map(x => [x.n, x.k]));
+    const remote = Array.isArray(body.items) ? body.items : [];
+    if (remote.length < 1) return;
+    // Gabungan hardcode + hasil auto-publish AI:
+    // - item hardcode tidak pernah hilang walau API tidak mengembalikannya;
+    // - untuk item yang sama, data API menang karena lebih segar, tapi kategori
+    //   Akademik/Nonakademik tetap diambil dari hardcode kalau API belum kirim;
+    // - item hardcode yang sudah ada di API tidak ditambahkan lagi (anti dobel).
+    const hard: Item[] = DATA.map(x => ({ ...x }));
+    const katByName = new Map(hard.map(x => [x.n, x.k]));
+    const seen = new Set<string>();
+    const merged: Item[] = [];
+    const push = (x: Item): void => {
+      const keys = keyOf(x.n);
+      if (keys.some(z => seen.has(z))) return;
+      for (const z of keys) seen.add(z);
+      const kc = katByName.get(x.n);
+      merged.push(x.k || !kc ? x : { ...x, k: kc });
+    };
+    for (const x of remote) push(x);
+    for (const x of hard) push(x);
     DATA.length = 0;
-    DATA.push(...items.map(x => x.k || !katByName.get(x.n) ? x : { ...x, k: katByName.get(x.n) }));
+    DATA.push(...merged);
     BYSLUG.clear();
     for (const x of DATA) BYSLUG.set(slugOf(x.n), x);
     BID.length = 0;
